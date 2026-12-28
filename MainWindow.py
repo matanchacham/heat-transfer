@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QSlider,
                                QDoubleSpinBox)
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from About import AboutWindow
 
 
@@ -9,6 +9,9 @@ class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.about_window = AboutWindow()
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.timer_method)
+        self.timer.start(100)
         self.initUI()
 
     def initUI(self):
@@ -52,7 +55,7 @@ class MainWindow(QWidget):
         left_temp_label = QLabel("Temp.", self)
         left_temp_label.setGeometry(30, 240, 60, 30)
         self.left_temp_output = QDoubleSpinBox(self)
-        self.left_temp_output.setGeometry(90, 240, 105, 30)
+        self.left_temp_output.setGeometry(90, 240, 125, 30)
         self.left_temp_output.setRange(0, 200)
         self.left_temp_output.setDecimals(1)
         self.left_temp_output.setSuffix(" °C")
@@ -63,7 +66,7 @@ class MainWindow(QWidget):
         left_mass_label = QLabel("Mass", self)
         left_mass_label.setGeometry(30, 280, 60, 30)
         self.left_mass_input = QDoubleSpinBox(self)
-        self.left_mass_input.setGeometry(90, 280, 105, 30)
+        self.left_mass_input.setGeometry(90, 280, 125, 30)
         self.left_mass_input.setRange(0.01, 10000)
         self.left_mass_input.setValue(10.0)
         self.left_mass_input.setSuffix(" kg")
@@ -71,7 +74,7 @@ class MainWindow(QWidget):
         left_capacity_label = QLabel("H. Cap.", self)
         left_capacity_label.setGeometry(30, 320, 60, 30)
         self.left_capacity_input = QDoubleSpinBox(self)
-        self.left_capacity_input.setGeometry(90, 320, 105, 30)
+        self.left_capacity_input.setGeometry(90, 320, 125, 30)
         self.left_capacity_input.setRange(0.01, 10000)
         self.left_capacity_input.setValue(0.4)
         self.left_capacity_input.setSuffix(" J/kg°C")
@@ -79,7 +82,7 @@ class MainWindow(QWidget):
         right_temp_label = QLabel("Temp.", self)
         right_temp_label.setGeometry(535, 240, 60, 30)
         self.right_temp_output = QDoubleSpinBox(self)
-        self.right_temp_output.setGeometry(425, 240, 105, 30)
+        self.right_temp_output.setGeometry(405, 240, 125, 30)
         self.right_temp_output.setRange(0, 200)
         self.right_temp_output.setDecimals(1)
         self.right_temp_output.setSuffix(" °C")
@@ -90,7 +93,7 @@ class MainWindow(QWidget):
         right_mass_label = QLabel("Mass", self)
         right_mass_label.setGeometry(535, 280, 60, 30)
         self.right_mass_input = QDoubleSpinBox(self)
-        self.right_mass_input.setGeometry(425, 280, 105, 30)
+        self.right_mass_input.setGeometry(405, 280, 125, 30)
         self.right_mass_input.setRange(0.01, 10000)
         self.right_mass_input.setValue(10.0)
         self.right_mass_input.setSuffix(" kg")
@@ -98,7 +101,7 @@ class MainWindow(QWidget):
         right_capacity_label = QLabel("H. Cap.", self)
         right_capacity_label.setGeometry(535, 320, 60, 30)
         self.right_capacity_input = QDoubleSpinBox(self)
-        self.right_capacity_input.setGeometry(425, 320, 105, 30)
+        self.right_capacity_input.setGeometry(405, 320, 125, 30)
         self.right_capacity_input.setRange(0.01, 10000)
         self.right_capacity_input.setValue(0.4)
         self.right_capacity_input.setSuffix(" J/kg°C")
@@ -117,10 +120,17 @@ class MainWindow(QWidget):
         self.about_button.clicked.connect(self.about_clicked)
 
     def left_temperature_changed(self, value):
-        pass
+        red = int(value / 200 * 255)
+        self.left_body.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+        self.left_temp_output.setValue(value)
 
     def right_temperature_changed(self, value):
-        pass
+        red = int(value / 200 * 255)
+        self.right_body.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+        self.right_temp_output.setValue(value)
+
+    def timer_method(self):
+        self.left_slider.setValue(self.left_slider.value() + 1)
 
     def about_clicked(self):
         self.about_window.show()

@@ -13,6 +13,10 @@ class MainWindow(QWidget):
         self.body1 = None
         self.body2 = None
         self.dt = 0.01
+        self.counter = 0
+        self.time_list = []
+        self.body1_temperatures = []
+        self.body2_temperatures = []
         self.about_window = AboutWindow()
         self.graph_window = GraphWindow(self)
         self.timer = QTimer()
@@ -141,12 +145,20 @@ class MainWindow(QWidget):
             self.start_button.setText("Stop")
             self.body1 = Body(self.left_mass_input.value(), self.left_capacity_input.value(), self.left_slider.value())
             self.body2 = Body(self.right_mass_input.value(), self.right_capacity_input.value(), self.right_slider.value())
+            self.counter = 0
+            self.time_list = []
+            self.body1_temperatures = []
+            self.body2_temperatures = []
             self.timer.start(10)
         else:
             self.start_button.setText("Start")
             self.timer.stop()
-
+    
     def timer_method(self):
+        self.time_list.append(self.counter * self.dt)
+        self.body1_temperatures.append(self.body1.temperature)
+        self.body2_temperatures.append(self.body2.temperature)
+        self.counter += 1
         I1 = self.conductivity_input.value() * (self.body2.temperature - self.body1.temperature)
         I2 = self.conductivity_input.value() * (self.body1.temperature - self.body2.temperature)
         Q1 = I1 * self.dt

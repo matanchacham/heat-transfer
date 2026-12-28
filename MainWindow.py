@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QSlid
 from PySide6.QtCore import Qt, QTimer
 from About import AboutWindow
 from Body import Body
+from GraphWindow import GraphWindow
 
 
 class MainWindow(QWidget):
@@ -13,6 +14,7 @@ class MainWindow(QWidget):
         self.body2 = None
         self.dt = 0.01
         self.about_window = AboutWindow()
+        self.graph_window = GraphWindow(self)
         self.timer = QTimer()
         self.timer.timeout.connect(self.timer_method)
         self.initUI()
@@ -117,6 +119,7 @@ class MainWindow(QWidget):
 
         self.graphs_button = QPushButton("Graphs", self)
         self.graphs_button.setGeometry(250, 295, 120, 35)
+        self.graphs_button.clicked.connect(self.graphs_clicked)
 
         self.about_button = QPushButton("About", self)
         self.about_button.setGeometry(250, 345, 120, 35)
@@ -155,11 +158,15 @@ class MainWindow(QWidget):
         self.right_slider.setValue(int(T2))
         self.right_temp_output.setValue(T2)
 
+    def graphs_clicked(self):
+        self.graph_window.show()
+
     def about_clicked(self):
         self.about_window.show()
 
     def closeEvent(self, event):
         self.about_window.close()
+        self.graph_window.close()
 
 
 if __name__ == "__main__":

@@ -7,8 +7,9 @@ from matplotlib.figure import Figure
 
 class GraphWindow(QWidget):
 
-    def __init__(self):
+    def __init__(self, main_window):
         super().__init__()
+        self.main_window = main_window
         self.initUI()
 
     def initUI(self):
@@ -67,6 +68,6 @@ if __name__ == "__main__":
     with open("style.qss") as f:
         app.setStyleSheet(f.read())
 
-    window = GraphWindow()
+    window = GraphWindow(None)
     window.show()
     app.exec()

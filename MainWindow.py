@@ -138,15 +138,22 @@ class MainWindow(QWidget):
             self.start_button.setText("Stop")
             self.body1 = Body(self.left_mass_input.value(), self.left_capacity_input.value(), self.left_slider.value())
             self.body2 = Body(self.right_mass_input.value(), self.right_capacity_input.value(), self.right_slider.value())
-            print(self.body1.mass, self.body1.heat_capacity, self.body1.temperature)
-            print(self.body2.mass, self.body2.heat_capacity, self.body2.temperature)
             self.timer.start(10)
         else:
             self.start_button.setText("Start")
             self.timer.stop()
 
     def timer_method(self):
-        self.left_slider.setValue(self.left_slider.value() + 1)
+        I1 = self.conductivity_input.value() * (self.body2.temperature - self.body1.temperature)
+        I2 = self.conductivity_input.value() * (self.body1.temperature - self.body2.temperature)
+        Q1 = I1 * self.dt
+        Q2 = I2 * self.dt
+        T1 = self.body1.heat_add(Q1)
+        T2 = self.body2.heat_add(Q2)
+        self.left_slider.setValue(int(T1))
+        self.left_temp_output.setValue(T1)
+        self.right_slider.setValue(int(T2))
+        self.right_temp_output.setValue(T2)
 
     def about_clicked(self):
         self.about_window.show()

@@ -1,4 +1,3 @@
-import numpy as np
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
                                QPushButton)
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
@@ -51,8 +50,11 @@ class GraphWindow(QWidget):
         self.ax.grid(True)
 
     def plot_clicked(self):
-        x = np.linspace(0, 10, 200)
-        self.ax.plot(x, np.sin(x))
+        if self.body_combo.currentText() == "Body 1":
+            self.ax.plot(self.main_window.time_list, self.main_window.body1_temperatures, label="Body 1")
+        else:
+            self.ax.plot(self.main_window.time_list, self.main_window.body2_temperatures, label="Body 2")
+        self.ax.legend()
         self.figure.tight_layout()
         self.canvas.draw()
 

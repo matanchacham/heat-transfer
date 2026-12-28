@@ -2,12 +2,16 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QSlid
                                QDoubleSpinBox)
 from PySide6.QtCore import Qt, QTimer
 from About import AboutWindow
+from Body import Body
 
 
 class MainWindow(QWidget):
 
     def __init__(self):
         super().__init__()
+        self.body1 = None
+        self.body2 = None
+        self.dt = 0.01
         self.about_window = AboutWindow()
         self.timer = QTimer()
         self.timer.timeout.connect(self.timer_method)
@@ -132,6 +136,10 @@ class MainWindow(QWidget):
     def start_stop_button_method(self, checked):
         if checked:
             self.start_button.setText("Stop")
+            self.body1 = Body(self.left_mass_input.value(), self.left_capacity_input.value(), self.left_slider.value())
+            self.body2 = Body(self.right_mass_input.value(), self.right_capacity_input.value(), self.right_slider.value())
+            print(self.body1.mass, self.body1.heat_capacity, self.body1.temperature)
+            print(self.body2.mass, self.body2.heat_capacity, self.body2.temperature)
             self.timer.start(10)
         else:
             self.start_button.setText("Start")

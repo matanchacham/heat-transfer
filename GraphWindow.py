@@ -1,0 +1,72 @@
+import numpy as np
+from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
+                               QPushButton)
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
+from matplotlib.figure import Figure
+
+
+class GraphWindow(QWidget):
+
+    def __init__(self):
+        super().__init__()
+        self.initUI()
+
+    def initUI(self):
+        self.setWindowTitle("Graphs")
+        self.setGeometry(150, 150, 700, 520)
+
+        self.figure = Figure()
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.toolbar = NavigationToolbar2QT(self.canvas, self)
+        self.ax = self.figure.add_subplot(111)
+        self.set_labels()
+
+        self.body_combo = QComboBox()
+        self.body_combo.addItems(["Body 1", "Body 2"])
+
+        self.plot_button = QPushButton("Plot Temperature")
+        self.plot_button.clicked.connect(self.plot_clicked)
+
+        self.clear_button = QPushButton("Clear All")
+        self.clear_button.clicked.connect(self.clear_clicked)
+
+        self.export_button = QPushButton("Export to csv")
+
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addWidget(self.body_combo)
+        buttons_layout.addWidget(self.plot_button)
+        buttons_layout.addWidget(self.clear_button)
+        buttons_layout.addWidget(self.export_button)
+
+        layout = QVBoxLayout()
+        layout.addWidget(self.toolbar)
+        layout.addWidget(self.canvas)
+        layout.addLayout(buttons_layout)
+        self.setLayout(layout)
+
+    def set_labels(self):
+        self.ax.set_xlabel("Time [s]")
+        self.ax.set_ylabel("Temperature [°C]")
+        self.ax.grid(True)
+
+    def plot_clicked(self):
+        x = np.linspace(0, 10, 200)
+        self.ax.plot(x, np.sin(x))
+        self.figure.tight_layout()
+        self.canvas.draw()
+
+    def clear_clicked(self):
+        self.ax.clear()
+        self.set_labels()
+        self.canvas.draw()
+
+
+if __name__ == "__main__":
+    app = QApplication()
+
+    with open("style.qss") as f:
+        app.setStyleSheet(f.read())
+
+    window = GraphWindow()
+    window.show()
+    app.exec()

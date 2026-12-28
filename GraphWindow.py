@@ -1,5 +1,7 @@
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QComboBox,
-                               QPushButton)
+                               QPushButton, QFileDialog)
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QUrl
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
 
@@ -31,6 +33,7 @@ class GraphWindow(QWidget):
         self.clear_button.clicked.connect(self.clear_clicked)
 
         self.export_button = QPushButton("Export to csv")
+        self.export_button.clicked.connect(self.export_clicked)
 
         buttons_layout = QHBoxLayout()
         buttons_layout.addWidget(self.body_combo)
@@ -62,6 +65,18 @@ class GraphWindow(QWidget):
         self.ax.clear()
         self.set_labels()
         self.canvas.draw()
+
+    def export_clicked(self):
+        filename, _ = QFileDialog.getSaveFileName(self, "Export to csv", "heat_transfer.csv", "CSV Files (*.csv)")
+        if filename == "":
+            return
+
+        with open(filename, 'w') as f:
+            f.write("time,temp1,temp2\n")
+            for i in range(len(self.main_window.time_list)):
+                f.write(f"{self.main_window.time_list[i]},{self.main_window.body1_temperatures[i]},{self.main_window.body2_temperatures[i]}\n")
+
+        QDesktopServices.openUrl(QUrl.fromLocalFile(filename))
 
 
 if __name__ == "__main__":

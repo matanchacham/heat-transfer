@@ -81,4 +81,78 @@ class MainWindow(QWidget):
         right_temp_label = QLabel("Temp.", self)
         right_temp_label.setGeometry(535, 240, 60, 30)
         self.right_temp_output = QDoubleSpinBox(self)
-        self.right_temp_output.setGeometry(405, 240,
+        self.right_temp_output.setGeometry(405, 240, 125, 30)
+        self.right_temp_output.setRange(0, 200)
+        self.right_temp_output.setDecimals(1)
+        self.right_temp_output.setSuffix(" °C")
+        self.right_temp_output.setReadOnly(True)
+        self.right_temp_output.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.right_temp_output.setObjectName("readOnly")
+
+        right_mass_label = QLabel("Mass", self)
+        right_mass_label.setGeometry(535, 280, 60, 30)
+        self.right_mass_input = QDoubleSpinBox(self)
+        self.right_mass_input.setGeometry(405, 280, 125, 30)
+        self.right_mass_input.setRange(0.01, 10000)
+        self.right_mass_input.setValue(10.0)
+        self.right_mass_input.setSuffix(" kg")
+
+        right_capacity_label = QLabel("H. Cap.", self)
+        right_capacity_label.setGeometry(535, 320, 60, 30)
+        self.right_capacity_input = QDoubleSpinBox(self)
+        self.right_capacity_input.setGeometry(405, 320, 125, 30)
+        self.right_capacity_input.setRange(0.01, 10000)
+        self.right_capacity_input.setValue(0.4)
+        self.right_capacity_input.setSuffix(" J/kg°C")
+
+        self.start_button = QPushButton("Start", self)
+        self.start_button.setGeometry(250, 240, 120, 40)
+        self.start_button.setCheckable(True)
+        self.start_button.setObjectName("startButton")
+        self.start_button.toggled.connect(self.start_stop_button_method)
+
+        self.graphs_button = QPushButton("Graphs", self)
+        self.graphs_button.setGeometry(250, 295, 120, 35)
+
+        self.about_button = QPushButton("About", self)
+        self.about_button.setGeometry(250, 345, 120, 35)
+        self.about_button.setObjectName("aboutButton")
+        self.about_button.clicked.connect(self.about_clicked)
+
+    def left_temperature_changed(self, value):
+        red = int(value / 200 * 255)
+        self.left_body.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+        self.left_temp_output.setValue(value)
+
+    def right_temperature_changed(self, value):
+        red = int(value / 200 * 255)
+        self.right_body.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+        self.right_temp_output.setValue(value)
+
+    def start_stop_button_method(self, checked):
+        if checked:
+            self.start_button.setText("Stop")
+            self.timer.start(10)
+        else:
+            self.start_button.setText("Start")
+            self.timer.stop()
+
+    def timer_method(self):
+        self.left_slider.setValue(self.left_slider.value() + 1)
+
+    def about_clicked(self):
+        self.about_window.show()
+
+    def closeEvent(self, event):
+        self.about_window.close()
+
+
+if __name__ == "__main__":
+    app = QApplication()
+
+    with open("style.qss") as f:
+        app.setStyleSheet(f.read())
+
+    window = MainWindow()
+    window.show()
+    app.exec()
